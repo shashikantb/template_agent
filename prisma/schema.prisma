@@ -1,0 +1,48 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   // SUPER_ADMIN, TEAM_ADMIN, AGENT_USER
+  teamId    String?
+  team      Team?    @relation(fields: [teamId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Team {
+  id        String   @id @default(uuid())
+  name      String
+  users     User[]
+  agents    Agent[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Agent {
+  id           String   @id @default(uuid())
+  name         String
+  description  String?
+  systemPrompt String?
+  status       String   @default("ACTIVE") // ACTIVE, DRAFT, DISABLED
+  model        String   @default("llama-3.3-70b-versatile")
+  type         String   @default("CUSTOM") // TEMPLATE, CUSTOM
+  lastRun      DateTime?
+  successRate  Float?   @default(0.0)
+  teamId       String
+  team         Team     @relation(fields: [teamId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
